@@ -1,0 +1,28 @@
+services:
+  Aistea\SiteChatbot\:
+    resource: '../Classes/*'
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Aistea\SiteChatbot\Controller\ChatbotController:
+    public: true
+    autowire: true
+    autoconfigure: true
+    shared: false
+    tags:
+      - name: 'extbase.controller'
+
+  Aistea\SiteChatbot\Controller\Backend\IndexController:
+    public: true
+    autowire: true
+    autoconfigure: true
+    shared: false
+    tags:
+      - name: 'extbase.controller'
+
+  Aistea\SiteChatbot\Command\IndexCommand:
+    tags:
+      - name: 'console.command'
+        command: 'sitechatbot:index'
+        description: 'Reindex Site Chatbot (full or incremental)'

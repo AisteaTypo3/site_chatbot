@@ -1,0 +1,35 @@
+plugin.tx_sitechatbot_chatbot {
+  view {
+    templateRootPaths.10 = EXT:site_chatbot/Resources/Private/Templates/
+    partialRootPaths.10 = EXT:site_chatbot/Resources/Private/Partials/
+    layoutRootPaths.10 = EXT:site_chatbot/Resources/Private/Layouts/
+  }
+  settings {
+    apiTypeNum = 168486
+    quickChips (
+      Leistungen|Welche Leistungen bieten Sie?
+      Kontakt|Wie kann ich Kontakt aufnehmen?
+      Meine Arbeiten|Zeig mir das Portfolio.
+    )
+  }
+}
+
+sitechatbotApi = PAGE
+sitechatbotApi {
+  typeNum = 168486
+  config {
+    disableAllHeaderCode = 1
+    xhtml_cleaning = 0
+    admPanel = 0
+    debug = 0
+    no_cache = 1
+    additionalHeaders.10.header = Content-Type: application/json; charset=utf-8
+  }
+  10 = USER
+  10.userFunc = TYPO3\CMS\Extbase\Core\Bootstrap->run
+  10.extensionName = SiteChatbot
+  10.pluginName = Api
+  10.vendorName = Aistea
+  10.controller = Chatbot
+  10.action = chat
+}

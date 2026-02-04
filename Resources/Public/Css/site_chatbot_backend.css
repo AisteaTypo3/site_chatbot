@@ -1,0 +1,78 @@
+.sitechatbot-backend {
+  font-family: -apple-system, "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif;
+  color: #1d1d1f;
+  max-width: 1100px;
+}
+
+.sitechatbot-backend h1,
+.sitechatbot-backend h2 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sitechatbot-backend .status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sitechatbot-backend .status-card {
+  background: #f5f5f7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+}
+
+.sitechatbot-backend .btn {
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.sitechatbot-backend .btn-primary {
+  background: #0071e3;
+  border-color: #0071e3;
+  color: #fff;
+}
+
+.sitechatbot-backend .btn-default {
+  background: #e8e8ed;
+  border-color: #e8e8ed;
+  color: #1d1d1f;
+}
+
+.sitechatbot-backend table {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.sitechatbot-backend table th {
+  background: #f5f5f7;
+  font-weight: 600;
+}
+
+.sitechatbot-backend .preview-box {
+  background: #fbfbfd;
+  border: 1px solid #e5e5ea;
+  border-radius: 12px;
+  padding: 12px;
+  white-space: pre-wrap;
+}
+
+.sitechatbot-backend .section-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px 0;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+
+.sitechatbot-backend .toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}

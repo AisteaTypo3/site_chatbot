@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.0">
+  <file source-language="en" datatype="plaintext" original="messages" date="2026-02-04T00:00:00Z">
+    <header/>
+    <body>
+      <trans-unit id="tx_sitechatbot_doc">
+        <source>Site Chatbot Document</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.page_id">
+        <source>Page ID</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.sys_language_uid">
+        <source>Language</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.title">
+        <source>Title</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.slug">
+        <source>Slug</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.url">
+        <source>URL</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.content_hash">
+        <source>Content Hash</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.last_indexed">
+        <source>Last indexed</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_doc.page_tstamp">
+        <source>Page last changed</source>
+      </trans-unit>
+
+      <trans-unit id="tx_sitechatbot_chunk">
+        <source>Site Chatbot Chunk</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_chunk.doc_uid">
+        <source>Document UID</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_chunk.chunk_index">
+        <source>Chunk Index</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_chunk.content">
+        <source>Content</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_chunk.content_hash">
+        <source>Content Hash</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_chunk.tokens_estimate">
+        <source>Token Estimate</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_chunk.meta">
+        <source>Meta (JSON)</source>
+      </trans-unit>
+
+      <trans-unit id="tx_sitechatbot_log">
+        <source>Site Chatbot Log</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_log.tstamp">
+        <source>Timestamp</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_log.ip_hash">
+        <source>IP Hash</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_log.question">
+        <source>Question</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_log.answer">
+        <source>Answer</source>
+      </trans-unit>
+      <trans-unit id="tx_sitechatbot_log.sources">
+        <source>Sources (JSON)</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

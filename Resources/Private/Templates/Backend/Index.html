@@ -1,0 +1,107 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:asset.css identifier="sitechatbot-backend-css" href="EXT:site_chatbot/Resources/Public/Css/site_chatbot_backend.css" />
+<div class="typo3-module sitechatbot-backend">
+  <h1><f:translate key="module.title" extensionName="SiteChatbot" /></h1>
+
+  <section class="section-card">
+    <h2><f:translate key="module.status" extensionName="SiteChatbot" /></h2>
+    <p><strong><f:translate key="module.lastIndexed" extensionName="SiteChatbot" />:</strong> <f:if condition="{lastIndex}"><f:then>{lastIndex -> f:format.date(format: 'Y-m-d H:i')}</f:then><f:else>—</f:else></f:if></p>
+    <p><strong><f:translate key="module.docs" extensionName="SiteChatbot" />:</strong> {docCount}</p>
+    <p><strong><f:translate key="module.chunks" extensionName="SiteChatbot" />:</strong> {chunkCount}</p>
+    <f:if condition="{lastError}">
+      <p><strong><f:translate key="module.errors" extensionName="SiteChatbot" />:</strong> {lastError}</p>
+    </f:if>
+  </section>
+
+  <section class="section-card">
+    <h2>Search Preview</h2>
+    <form method="get" action="{f:uri.action(action: 'search')}">
+      <input type="text" name="q" value="{searchQuery}" placeholder="Frage oder Suchbegriff" style="min-width:260px" />
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <f:if condition="{searchResults}">
+      <table class="table table-striped" style="margin-top:12px;">
+        <thead>
+          <tr>
+            <th>Score</th>
+            <th>Title</th>
+            <th>Snippet</th>
+          </tr>
+        </thead>
+        <tbody>
+          <f:for each="{searchResults}" as="row">
+            <tr>
+              <td>{row.score -> f:format.number(decimals: 3)}</td>
+              <td><a href="{row.url}" target="_blank" rel="noreferrer">{row.title}</a></td>
+              <td><f:format.crop maxCharacters="220">{row.snippet}</f:format.crop></td>
+            </tr>
+          </f:for>
+        </tbody>
+      </table>
+    </f:if>
+  </section>
+
+  <section class="section-card">
+    <h2>Latest documents</h2>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>UID</th>
+          <th>Page</th>
+          <th>Lang</th>
+          <th>Title</th>
+          <th>Last indexed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <f:for each="{latestDocs}" as="doc">
+          <tr>
+            <td>{doc.uid}</td>
+            <td>{doc.page_id}</td>
+            <td>{doc.sys_language_uid}</td>
+            <td><a href="{doc.url}" target="_blank" rel="noreferrer">{doc.title}</a></td>
+            <td><f:format.date format="Y-m-d H:i">{doc.last_indexed}</f:format.date></td>
+          </tr>
+        </f:for>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section-card toolbar">
+    <h2>Latest chunks</h2>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>UID</th>
+          <th>Doc</th>
+          <th>Chunk</th>
+          <th>Title</th>
+          <th>Preview</th>
+        </tr>
+      </thead>
+      <tbody>
+        <f:for each="{latestChunks}" as="chunk">
+          <tr>
+            <td>{chunk.uid}</td>
+            <td>{chunk.doc_uid}</td>
+            <td>{chunk.chunk_index}</td>
+            <td><a href="{chunk.url}" target="_blank" rel="noreferrer">{chunk.title}</a></td>
+            <td><f:format.crop maxCharacters="160">{chunk.content}</f:format.crop></td>
+          </tr>
+        </f:for>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <a class="btn btn-primary" href="{f:uri.action(action: 'reindex')}">
+      <f:translate key="module.reindex" extensionName="SiteChatbot" />
+      <f:if condition="{f:translate(key:'module.reindex', extensionName:'SiteChatbot')}"><f:then></f:then><f:else>Full reindex</f:else></f:if>
+    </a>
+    <a class="btn btn-default" href="{f:uri.action(action: 'incremental')}">
+      <f:translate key="module.incremental" extensionName="SiteChatbot" />
+      <f:if condition="{f:translate(key:'module.incremental', extensionName:'SiteChatbot')}"><f:then></f:then><f:else>Incremental reindex</f:else></f:if>
+    </a>
+  </section>
+</div>
+</html>

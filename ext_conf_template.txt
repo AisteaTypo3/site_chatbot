@@ -1,0 +1,47 @@
+# cat=basic/enable; type=bool; label=Enable Chatbot
+enable = 1
+
+# cat=basic/openai; type=string; label=OpenAI API Key
+openaiApiKey = 
+
+# cat=basic/openai; type=string; label=OpenAI Model
+openaiModel = gpt-4o-mini
+
+# cat=basic/openai; type=bool; label=Enable extractive fallback (no API)
+enableExtractiveFallback = 1
+
+# cat=basic/retrieval; type=int; label=TopK Chunks
+retrievalTopK = 12
+
+# cat=basic/retrieval; type=int; label=Max Sources
+maxSources = 5
+
+# cat=basic/retrieval; type=int; label=Chunk Size (chars)
+chunkSize = 2500
+
+# cat=basic/retrieval; type=int; label=Chunk Overlap (chars)
+chunkOverlap = 400
+
+# cat=basic/retrieval; type=float; label=Min FULLTEXT Score
+minFulltextScore = 0.0
+
+# cat=basic/retrieval; type=int; label=Max Context Chars
+maxContextChars = 8000
+
+# cat=basic/index; type=int; label=Batch Size (pages)
+indexBatchSize = 50
+
+# cat=basic/index; type=string; label=Exclude Page IDs (comma-separated)
+excludePageIds = 
+
+# cat=basic/index; type=string; label=Exclude Doktypes (comma-separated)
+excludeDoktypes = 3,4,254,255
+
+# cat=basic/security; type=int; label=Rate Limit Window (seconds)
+rateLimitWindow = 60
+
+# cat=basic/security; type=int; label=Rate Limit Max Requests
+rateLimitMaxRequests = 20
+
+# cat=basic/logging; type=bool; label=Enable Chat Log (stores question + answer)
+enableChatLog = 0
