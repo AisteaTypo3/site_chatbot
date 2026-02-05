@@ -133,6 +133,32 @@
   align-self: center;
 }
 
+.sitechatbot__actions {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.sitechatbot__reset {
+  border: 0;
+  background: #f5f5f7;
+  border-radius: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1d1d1f;
+  min-height: 40px;
+}
+
+.sitechatbot__reset:hover,
+.sitechatbot__close:hover {
+  background: #ededf1;
+}
+
 .sitechatbot__messages {
   flex: 1;
   padding: 16px 16px 8px;
@@ -151,7 +177,8 @@
 }
 
 .sitechatbot__launcher-icon svg,
-.sitechatbot__close svg {
+.sitechatbot__close svg,
+.sitechatbot__reset svg {
   display: block;
 }
 

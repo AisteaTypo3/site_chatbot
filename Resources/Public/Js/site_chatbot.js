@@ -13,6 +13,7 @@
     const panel = el.querySelector('.sitechatbot__panel');
     const launcher = el.querySelector('.sitechatbot__launcher');
     const closeBtn = el.querySelector('.sitechatbot__close');
+    const resetBtn = el.querySelector('.sitechatbot__reset');
     const chips = el.querySelectorAll('.sitechatbot__chip');
     const storageKey = 'sitechatbot_history';
     const titleEl = el.querySelector('.sitechatbot__title');
@@ -116,6 +117,18 @@
     closeBtn.addEventListener('click', function () {
       togglePanel(false);
     });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        messages.innerHTML = '';
+        try {
+          localStorage.removeItem(storageKey);
+        } catch (e) {}
+        if (greeting) {
+          addMessage(greeting, 'assistant');
+        }
+      });
+    }
 
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
