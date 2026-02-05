@@ -14,6 +14,21 @@ plugin.tx_sitechatbot_chatbot {
   }
 }
 
+tt_content.sitechatbot_chatbot = USER
+tt_content.sitechatbot_chatbot {
+  userFunc = TYPO3\CMS\Extbase\Core\Bootstrap->run
+  extensionName = SiteChatbot
+  pluginName = Chatbot
+  vendorName = Aistea
+  controller = Chatbot
+  action = show
+  switchableControllerActions {
+    Chatbot {
+      1 = show
+    }
+  }
+}
+
 sitechatbotApi = PAGE
 sitechatbotApi {
   typeNum = 168486

@@ -1,17 +1,23 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 <style>
-.sitechatbot-backend{font-family:-apple-system,"SF Pro Text","SF Pro Display","Segoe UI",sans-serif;color:#1d1d1f;max-width:1100px}
-.sitechatbot-backend h1,.sitechatbot-backend h2{font-weight:600;letter-spacing:-0.02em}
-.sitechatbot-backend .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
-.sitechatbot-backend .status-card{background:#f5f5f7;border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 rgba(0,0,0,0.03)}
-.sitechatbot-backend .btn{border-radius:10px;padding:8px 14px;font-weight:600}
-.sitechatbot-backend .btn-primary{background:#0071e3;border-color:#0071e3;color:#fff}
-.sitechatbot-backend .btn-default{background:#e8e8ed;border-color:#e8e8ed;color:#1d1d1f}
-.sitechatbot-backend table{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
-.sitechatbot-backend table th{background:#f5f5f7;font-weight:600}
+.sitechatbot-backend{font-family:-apple-system,"SF Pro Text","SF Pro Display","Segoe UI",sans-serif;color:#1d1d1f;max-width:1200px}
+.sitechatbot-backend h1{font-size:22px;margin:6px 0 14px;font-weight:650;letter-spacing:-0.02em}
+.sitechatbot-backend h2{font-size:16px;margin:0 0 10px;font-weight:600;letter-spacing:-0.01em}
+.sitechatbot-backend .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 18px}
+.sitechatbot-backend .status-card{background:#f8f8fb;border:1px solid #ececf2;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+.sitechatbot-backend .status-card strong{display:block;color:#6e6e73;font-size:12px;font-weight:600;margin-bottom:6px;letter-spacing:.02em;text-transform:uppercase}
+.sitechatbot-backend .status-card div{font-size:18px;font-weight:600}
+.sitechatbot-backend .btn{border-radius:12px;padding:8px 14px;font-weight:600}
+.sitechatbot-backend .btn-primary{background:#0b74de;border-color:#0b74de;color:#fff}
+.sitechatbot-backend .btn-default{background:#eef0f4;border-color:#eef0f4;color:#1d1d1f}
+.sitechatbot-backend table{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,0.04)}
+.sitechatbot-backend table th{background:#f6f6fa;font-weight:600}
+.sitechatbot-backend table td,.sitechatbot-backend table th{vertical-align:top}
 .sitechatbot-backend .preview-box{background:#fbfbfd;border:1px solid #e5e5ea;border-radius:12px;padding:12px;white-space:pre-wrap}
-.sitechatbot-backend .section-card{background:#fff;border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 4px 14px rgba(0,0,0,0.06)}
+.sitechatbot-backend .section-card{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 10px 28px rgba(0,0,0,0.06);border:1px solid #f0f0f4}
 .sitechatbot-backend .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sitechatbot-backend a{color:#0b74de;text-decoration:none}
+.sitechatbot-backend a:hover{text-decoration:underline}
 </style>
 <div class="typo3-module sitechatbot-backend">
   <h1><f:translate key="module.title" extensionName="SiteChatbot" /></h1>
