@@ -29,6 +29,27 @@
         .replace(/'/g, '&#39;');
     }
 
+    function sanitizeHtml(raw) {
+      const allowed = new Set(['UL', 'OL', 'LI', 'BR', 'P', 'STRONG', 'EM']);
+      const container = document.createElement('div');
+      container.innerHTML = raw;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, null, false);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        if (!allowed.has(node.nodeName)) {
+          const text = document.createTextNode(node.textContent || '');
+          node.parentNode && node.parentNode.replaceChild(text, node);
+          return;
+        }
+        const attrs = Array.from(node.attributes || []);
+        attrs.forEach(function (attr) {
+          node.removeAttribute(attr.name);
+        });
+      });
+      return container.innerHTML;
+    }
+
     function addMessage(text, type, html) {
       const div = document.createElement('div');
       div.className = 'sitechatbot__message ' + (type ? 'sitechatbot__message--' + type : '');
@@ -186,7 +207,10 @@
               .replace(/Quellen:\s*([\s\S]*)$/i, '')
               .replace(/Quellen\s*$/i, '')
               .trim();
-            const answer = escapeHtml(cleanedAnswer || 'Keine Antwort.');
+            const hasHtml = /<\/(ul|ol|li|p|br|strong|em)\b/i.test(cleanedAnswer);
+            const answer = hasHtml
+              ? sanitizeHtml(cleanedAnswer || 'Keine Antwort.')
+              : escapeHtml(cleanedAnswer || 'Keine Antwort.');
             const items = data.sources
               .map(function (s) {
                 const title = escapeHtml(s.title || s.url || 'Quelle');

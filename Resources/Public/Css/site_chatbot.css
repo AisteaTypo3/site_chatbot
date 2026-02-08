@@ -198,11 +198,91 @@
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 8px 18px rgba(0,0,0,0.06);
-  white-space: pre-wrap;
+  white-space: normal;
   font-size: 13.5px;
   text-align: left;
   line-height: 1.55;
   letter-spacing: 0.1px;
+}
+
+.sitechatbot__bubble ul,
+.sitechatbot__bubble ol {
+  margin: 6px 0 0 0;
+  padding: 0 0 0 14px;
+}
+
+.sitechatbot__bubble ul {
+  list-style: none;
+}
+
+.sitechatbot__bubble ol {
+  list-style: decimal;
+}
+
+.sitechatbot__bubble li {
+  margin: 2px 0;
+  padding: 0 0 0 10px;
+  position: relative;
+}
+
+.sitechatbot__bubble ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 8px;
+  height: 1px;
+  background: #0b0b0f;
+}
+
+.sitechatbot__bubble li > ul,
+.sitechatbot__bubble li > ol {
+  margin-top: 2px;
+}
+
+.sitechatbot__bubble li > ul > li,
+.sitechatbot__bubble li > ol > li {
+  padding-left: 10px;
+  margin: 1px 0;
+}
+
+.sitechatbot__bubble li p {
+  margin: 2px 0;
+}
+
+.sitechatbot__bubble li > ul > li::before {
+  background: #6e6e73;
+  width: 6px;
+  height: 1px;
+  border-radius: 0;
+  transform: none;
+}
+
+.sitechatbot__bubble ul ul,
+.sitechatbot__bubble ol ol,
+.sitechatbot__bubble ul ol,
+.sitechatbot__bubble ol ul {
+  margin-top: 2px;
+  margin-bottom: 0;
+  padding-left: 12px;
+}
+
+.sitechatbot__message--user .sitechatbot__bubble ul,
+.sitechatbot__message--user .sitechatbot__bubble ol {
+  margin-top: 8px;
+}
+
+.sitechatbot__message--user .sitechatbot__bubble li {
+  color: #fff;
+}
+
+.sitechatbot__message--user .sitechatbot__bubble ul > li::before {
+  background: #fff;
+}
+
+.sitechatbot__message--user .sitechatbot__bubble li > ul > li,
+.sitechatbot__message--user .sitechatbot__bubble li > ol > li {
+  color: #fff;
 }
 
 .sitechatbot__message--user .sitechatbot__bubble {

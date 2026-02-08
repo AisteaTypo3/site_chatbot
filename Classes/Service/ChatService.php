@@ -255,7 +255,7 @@ class ChatService
             ],
             [
                 'role' => 'developer',
-                'content' => 'Regeln: 1) Antworte auf Deutsch, freundlich und klar. 2) Verwende nur Fakten aus dem Kontext. 3) Wenn nicht eindeutig: sage "Nicht eindeutig" und nenne die Quellen. 4) Keine Halluzinationen. 5) Verwende die Quellenliste genau wie gegeben. 6) Wenn passend, nenne die relevanteste Seite oder stelle eine kurze Rückfrage. 7) Wenn mehrere Einträge im Kontext sind, gib sie als übersichtliche Liste aus. 8) Achte auf Record-Grenzen (z. B. "[Record End]" oder Überschriften) und trenne Einträge sauber.'
+                'content' => 'Regeln: 1) Antworte auf Deutsch, freundlich und klar. 2) Verwende nur Fakten aus dem Kontext. 3) Wenn nicht eindeutig: sage "Nicht eindeutig" und nenne die Quellen. 4) Keine Halluzinationen. 5) Verwende die Quellenliste genau wie gegeben. 6) Wenn passend, nenne die relevanteste Seite oder stelle eine kurze Rückfrage. 7) Wenn mehrere Einträge im Kontext sind, gib sie als übersichtliche HTML-Liste aus (<ul><li>...). 8) Achte auf Record-Grenzen (z. B. "[Record End]" oder Überschriften) und trenne Einträge sauber. 9) Kein Markdown und keine **Sternchen**.'
             ],
             [
                 'role' => 'user',
