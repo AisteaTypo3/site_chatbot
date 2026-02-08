@@ -18,6 +18,7 @@
 .sitechatbot-backend .section-card{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 10px 28px rgba(0,0,0,0.06);border:1px solid #f0f0f4}
 .sitechatbot-backend .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sitechatbot-backend textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid #e5e5ea;padding:10px 12px;font-family:inherit;font-size:13px;background:#fff}
+.sitechatbot-backend table input{width:100%;min-width:120px;border-radius:10px;border:1px solid #e5e5ea;padding:6px 8px;font-size:12px;background:#fff;pointer-events:auto}
 .sitechatbot-backend .help{color:#6e6e73;font-size:12px;margin-top:6px}
 .sitechatbot-backend a{color:#0b74de;text-decoration:none}
 .sitechatbot-backend a:hover{text-decoration:underline}
@@ -61,6 +62,51 @@
         <button class="btn btn-primary" type="submit">Speichern</button>
       </div>
     </form>
+  </section>
+
+  <section class="section-card">
+    <h2>Index Sources (Custom Tables)</h2>
+    <form method="post" action="{f:if(condition: formAction, then: formAction, else: '{f:uri.action(action:\'index\')}')}">
+      <input type="hidden" name="token" value="{routeToken}" />
+      <table class="table table-striped" id="index-sources-table">
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>Fields (comma)</th>
+            <th>PID field</th>
+            <th>Language field</th>
+            <th>Parent table</th>
+            <th>Parent field</th>
+            <th>Parent table field</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <f:for each="{indexSources}" as="row" iteration="it">
+            <tr>
+              <td><input type="text" name="indexSources[{it.index}][table]" value="{row.table}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][fields]" value="{row.fields}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][pidField]" value="{row.pidField}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][languageField]" value="{row.languageField}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][parentTable]" value="{row.parentTable}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][parentField]" value="{row.parentField}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][parentTableField]" value="{row.parentTableField}" /></td>
+              <td><button class="btn btn-default" type="submit" name="indexSourcesDelete" value="{it.index}">Delete</button></td>
+            </tr>
+          </f:for>
+        </tbody>
+      </table>
+      <div class="help">Root rows: parent fields leer lassen. Child rows: Parent table + Parent field setzen. Max recursion: 5.</div>
+      <div style="margin-top:10px">
+        <button class="btn btn-default" type="submit" name="indexSourcesAdd" value="1" id="index-sources-add">Add row</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+    <f:if condition="{maskSuggestions}">
+      <div class="help" style="margin-top:12px">Mask helper (copy into table/fields):</div>
+      <pre class="preview-box" style="margin-top:6px;max-height:260px;overflow:auto;"><f:for each="{maskSuggestions}" as="s">{s.table}|{s.fields}<f:if condition="{s.parentField}">|parentField={s.parentField}</f:if><f:if condition="{s.parentTableField}">|parentTableField={s.parentTableField}</f:if>
+</f:for></pre>
+    </f:if>
   </section>
 
   <section class="section-card">
@@ -128,7 +174,7 @@
 
   <section class="section-card">
     <h2>Preview (Page ID)</h2>
-    <form method="get" action="{f:uri.action(action: 'preview')}">
+    <form method="get" action="{f:if(condition: formAction, then: formAction, else: '{f:uri.action(action:\'index\')}')}">
       <input type="number" name="pageId" placeholder="Page ID" style="max-width:160px" />
       <input type="number" name="languageId" placeholder="Lang ID" style="max-width:160px" />
       <button class="btn btn-primary" type="submit">Preview</button>
@@ -144,7 +190,7 @@
 
   <section class="section-card">
     <h2>Search Preview</h2>
-    <form method="get" action="{f:uri.action(action: 'search')}">
+    <form method="get" action="{f:if(condition: formAction, then: formAction, else: '{f:uri.action(action:\'index\')}')}">
       <input type="text" name="q" value="{searchQuery}" placeholder="Frage oder Suchbegriff" style="min-width:260px" />
       <button class="btn btn-primary" type="submit">Search</button>
     </form>

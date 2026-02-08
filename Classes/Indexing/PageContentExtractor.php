@@ -18,7 +18,8 @@ final class PageContentExtractor
 
     public function __construct(
         private readonly HtmlTextExtractor $htmlTextExtractor,
-        private readonly SiteFinder $siteFinder
+        private readonly SiteFinder $siteFinder,
+        private readonly ExtraContentExtractor $extraContentExtractor
     ) {
         $this->pagesConnection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('pages');
         $this->contentConnection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tt_content');
@@ -45,6 +46,10 @@ final class PageContentExtractor
         }
         if ($content !== '') {
             $text[] = $content;
+        }
+        $extra = $this->extraContentExtractor->extractForPage($pageId, $languageId);
+        if ($extra !== []) {
+            $text = array_merge($text, $extra);
         }
 
         $body = trim(implode("\n\n", $text));

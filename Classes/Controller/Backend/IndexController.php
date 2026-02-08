@@ -16,10 +16,12 @@ use Aistea\SiteChatbot\Indexing\IndexService;
 use Aistea\SiteChatbot\Repository\ChunkRepository;
 use Aistea\SiteChatbot\Repository\DocRepository;
 use Aistea\SiteChatbot\Retrieval\Retriever;
+use Aistea\SiteChatbot\Utility\MaskSourceSuggester;
 
 final class IndexController extends ActionController
 {
     private const REGISTRY_KEY = 'site_chatbot';
+    private bool $addIndexSourceRow = false;
 
     protected function initializeView($view): void
     {
@@ -30,6 +32,7 @@ final class IndexController extends ActionController
         }
         $pageRenderer = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(PageRenderer::class);
         $pageRenderer->addCssFile('EXT:site_chatbot/Resources/Public/Css/site_chatbot_backend.css');
+        $pageRenderer->addJsFile('EXT:site_chatbot/Resources/Public/Js/site_chatbot_backend.js');
     }
 
     public function __construct(
@@ -38,14 +41,18 @@ final class IndexController extends ActionController
         private readonly ChunkRepository $chunkRepository,
         private readonly Registry $registry,
         private readonly PageContentExtractor $pageContentExtractor,
-        private readonly Retriever $retriever
+        private readonly Retriever $retriever,
+        private readonly MaskSourceSuggester $maskSourceSuggester
     ) {
     }
 
     public function indexAction(): ResponseInterface
     {
         $this->handleQuickChipsSave();
-        $this->view->assignMultiple($this->buildViewData());
+        $this->handleIndexSourcesSave();
+        $data = $this->buildViewData();
+        $this->applySearchAndPreview($data);
+        $this->view->assignMultiple($data);
 
         return new HtmlResponse($this->view->render());
     }
@@ -101,6 +108,30 @@ final class IndexController extends ActionController
         $lastIndex = (int)$this->registry->get(self::REGISTRY_KEY, 'last_index', 0);
         $lastError = (string)$this->registry->get(self::REGISTRY_KEY, 'last_error', '');
         $quickChips = (string)$this->registry->get(self::REGISTRY_KEY, 'quick_chips', '');
+        $indexSources = $this->getIndexSources();
+        if ($this->addIndexSourceRow) {
+            $indexSources[] = [
+                'table' => '',
+                'fields' => '',
+                'pidField' => 'pid',
+                'languageField' => 'sys_language_uid',
+                'parentTable' => '',
+                'parentField' => '',
+                'parentTableField' => '',
+            ];
+        }
+        if ($indexSources === []) {
+            $indexSources = [[
+                'table' => '',
+                'fields' => '',
+                'pidField' => 'pid',
+                'languageField' => 'sys_language_uid',
+                'parentTable' => '',
+                'parentField' => '',
+                'parentTableField' => '',
+            ]];
+        }
+        $maskSuggestions = $this->maskSourceSuggester->suggest();
         $routeId = $this->getCurrentRouteIdentifier();
         $routeToken = $routeId !== '' ? $this->getFormProtection()->generateToken('route', $routeId) : '';
         $formAction = $this->buildRouteActionUri($routeId);
@@ -116,9 +147,41 @@ final class IndexController extends ActionController
             'searchResults' => [],
             'preview' => null,
             'quickChips' => $quickChips,
+            'indexSources' => $indexSources,
+            'maskSuggestions' => $maskSuggestions,
             'routeToken' => $routeToken,
             'formAction' => $formAction,
         ];
+    }
+
+    private function applySearchAndPreview(array &$data): void
+    {
+        $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
+        if (!$request instanceof \Psr\Http\Message\ServerRequestInterface) {
+            return;
+        }
+        $queryParams = $request->getQueryParams();
+        $q = trim((string)($queryParams['q'] ?? ''));
+        if ($q !== '') {
+            $hits = $this->retriever->search($q, 10);
+            $results = [];
+            foreach ($hits as $hit) {
+                $results[] = [
+                    'title' => $hit->title,
+                    'url' => $hit->url,
+                    'score' => $hit->score,
+                    'snippet' => $hit->content,
+                ];
+            }
+            $data['searchQuery'] = $q;
+            $data['searchResults'] = $results;
+        }
+
+        $pageId = (int)($queryParams['pageId'] ?? 0);
+        $languageId = (int)($queryParams['languageId'] ?? 0);
+        if ($pageId > 0) {
+            $data['preview'] = $this->pageContentExtractor->extract($pageId, $languageId);
+        }
     }
 
     private function getFormProtection()
@@ -161,6 +224,68 @@ final class IndexController extends ActionController
         $raw = trim((string)$data['quickChips']);
         $this->registry->set(self::REGISTRY_KEY, 'quick_chips', $raw);
         $this->registry->set(self::REGISTRY_KEY, 'last_error', '');
+    }
+
+    private function handleIndexSourcesSave(): void
+    {
+        $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
+        if (!$request instanceof \Psr\Http\Message\ServerRequestInterface) {
+            return;
+        }
+        if (strtoupper($request->getMethod()) !== 'POST') {
+            return;
+        }
+        $data = $request->getParsedBody();
+        if (!is_array($data) || !array_key_exists('indexSources', $data)) {
+            return;
+        }
+        if (isset($data['indexSourcesAdd'])) {
+            $this->addIndexSourceRow = true;
+            return;
+        }
+        $deleteIndex = null;
+        if (isset($data['indexSourcesDelete'])) {
+            $deleteIndex = (int)$data['indexSourcesDelete'];
+        }
+        $rows = $data['indexSources'];
+        if (!is_array($rows)) {
+            return;
+        }
+        $clean = [];
+        foreach ($rows as $key => $row) {
+            if ($deleteIndex !== null && (int)$key === $deleteIndex) {
+                continue;
+            }
+            if (!is_array($row)) {
+                continue;
+            }
+            $table = trim((string)($row['table'] ?? ''));
+            $fields = trim((string)($row['fields'] ?? ''));
+            if ($table === '' || $fields === '') {
+                continue;
+            }
+            $clean[] = [
+                'table' => $table,
+                'fields' => $fields,
+                'pidField' => trim((string)($row['pidField'] ?? 'pid')),
+                'languageField' => trim((string)($row['languageField'] ?? 'sys_language_uid')),
+                'parentTable' => trim((string)($row['parentTable'] ?? '')),
+                'parentField' => trim((string)($row['parentField'] ?? '')),
+                'parentTableField' => trim((string)($row['parentTableField'] ?? '')),
+            ];
+        }
+        $this->registry->set(self::REGISTRY_KEY, 'index_sources', json_encode($clean, JSON_THROW_ON_ERROR));
+        $this->registry->set(self::REGISTRY_KEY, 'last_error', '');
+    }
+
+    private function getIndexSources(): array
+    {
+        $raw = (string)$this->registry->get(self::REGISTRY_KEY, 'index_sources', '');
+        if ($raw === '') {
+            return [];
+        }
+        $data = json_decode($raw, true);
+        return is_array($data) ? $data : [];
     }
 
     private function getCurrentRouteIdentifier(): string

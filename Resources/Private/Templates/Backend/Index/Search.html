@@ -113,7 +113,7 @@
 
   <section>
     <h2>Preview (Page ID)</h2>
-    <form method="get" action="{f:uri.action(action: 'preview')}">
+    <form method="get" action="{f:if(condition: formAction, then: formAction, else: '{f:uri.action(action:\'index\')}')}">
       <input type="number" name="pageId" placeholder="Page ID" style="max-width:160px" />
       <input type="number" name="languageId" placeholder="Lang ID" style="max-width:160px" />
       <button class="btn btn-primary" type="submit">Preview</button>
@@ -129,7 +129,7 @@
 
   <section>
     <h2>Search Preview</h2>
-    <form method="get" action="{f:uri.action(action: 'search')}">
+    <form method="get" action="{f:if(condition: formAction, then: formAction, else: '{f:uri.action(action:\'index\')}')}">
       <input type="text" name="q" value="{searchQuery}" placeholder="Frage oder Suchbegriff" style="min-width:260px" />
       <button class="btn btn-primary" type="submit">Search</button>
     </form>
