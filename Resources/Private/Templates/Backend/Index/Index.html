@@ -74,7 +74,10 @@
             <th>Table</th>
             <th>Fields (comma)</th>
             <th>PID field</th>
+            <th>PID list</th>
+            <th>Target page IDs</th>
             <th>Language field</th>
+            <th>Context label</th>
             <th>Parent table</th>
             <th>Parent field</th>
             <th>Parent table field</th>
@@ -87,7 +90,10 @@
               <td><input type="text" name="indexSources[{it.index}][table]" value="{row.table}" /></td>
               <td><input type="text" name="indexSources[{it.index}][fields]" value="{row.fields}" /></td>
               <td><input type="text" name="indexSources[{it.index}][pidField]" value="{row.pidField}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][pidList]" value="{row.pidList}" placeholder="25,26" /></td>
+              <td><input type="text" name="indexSources[{it.index}][targetPageIds]" value="{row.targetPageIds}" placeholder="24" /></td>
               <td><input type="text" name="indexSources[{it.index}][languageField]" value="{row.languageField}" /></td>
+              <td><input type="text" name="indexSources[{it.index}][contextLabel]" value="{row.contextLabel}" placeholder="Job" /></td>
               <td><input type="text" name="indexSources[{it.index}][parentTable]" value="{row.parentTable}" /></td>
               <td><input type="text" name="indexSources[{it.index}][parentField]" value="{row.parentField}" /></td>
               <td><input type="text" name="indexSources[{it.index}][parentTableField]" value="{row.parentTableField}" /></td>
@@ -96,7 +102,7 @@
           </f:for>
         </tbody>
       </table>
-      <div class="help">Root rows: parent fields leer lassen. Child rows: Parent table + Parent field setzen. Max recursion: 5.</div>
+      <div class="help">Root rows: parent fields leer lassen. Child rows: Parent table + Parent field setzen. Max recursion: 5. PID list überschreibt PID field. Target page IDs begrenzt, auf welchen Seiten der Source gilt.</div>
       <div style="margin-top:10px">
         <button class="btn btn-default" type="submit" name="indexSourcesAdd" value="1" id="index-sources-add">Add row</button>
         <button class="btn btn-primary" type="submit">Speichern</button>

@@ -10,6 +10,9 @@ openaiModel = gpt-4o-mini
 # cat=basic/openai; type=bool; label=Enable extractive fallback (no API)
 enableExtractiveFallback = 1
 
+# cat=basic/openai; type=bool; label=Force LLM on hits even if score is low
+forceLlmOnHits = 0
+
 # cat=basic/retrieval; type=int; label=TopK Chunks
 retrievalTopK = 12
 
@@ -45,3 +48,6 @@ rateLimitMaxRequests = 20
 
 # cat=basic/logging; type=bool; label=Enable Chat Log (stores question + answer)
 enableChatLog = 0
+
+# cat=basic/logging; type=bool; label=Enable Debug Output (LLM vs Fallback)
+enableDebug = 0

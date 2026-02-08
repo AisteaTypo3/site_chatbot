@@ -41,6 +41,10 @@ final class ExtraContentExtractor
 
         $segments = [];
         foreach ($roots as $rule) {
+            $targets = $rule['targetPageIds'] ?? [];
+            if (is_array($targets) && $targets !== [] && !in_array($pageId, $targets, true)) {
+                continue;
+            }
             $records = $this->fetchRecords($rule, $pageId, $languageId, null);
             foreach ($records as $record) {
                 $segments = array_merge($segments, $this->extractRecordText($rule, $record));
@@ -81,7 +85,10 @@ final class ExtraContentExtractor
                 'table' => $table,
                 'fields' => $fields,
                 'pidField' => trim((string)($row['pidField'] ?? 'pid')),
+                'targetPageIds' => $this->normalizeIds((string)($row['targetPageIds'] ?? '')),
+                'pidList' => $this->normalizeIds((string)($row['pidList'] ?? '')),
                 'languageField' => trim((string)($row['languageField'] ?? 'sys_language_uid')),
+                'contextLabel' => trim((string)($row['contextLabel'] ?? '')),
                 'parentTable' => trim((string)($row['parentTable'] ?? '')),
                 'parentField' => trim((string)($row['parentField'] ?? '')),
                 'parentTableField' => trim((string)($row['parentTableField'] ?? '')),
@@ -135,7 +142,12 @@ final class ExtraContentExtractor
         } else {
             $pidField = (string)($rule['pidField'] ?? '');
             if ($pidField !== '') {
-                $qb->andWhere($expr->eq($pidField, $qb->createNamedParameter($pageId, ParameterType::INTEGER)));
+                $pidList = $rule['pidList'] ?? [];
+                if (is_array($pidList) && $pidList !== []) {
+                    $qb->andWhere($expr->in($pidField, $qb->createNamedParameter($pidList, \Doctrine\DBAL\ArrayParameterType::INTEGER)));
+                } else {
+                    $qb->andWhere($expr->eq($pidField, $qb->createNamedParameter($pageId, ParameterType::INTEGER)));
+                }
             }
         }
 
@@ -187,7 +199,18 @@ final class ExtraContentExtractor
     private function extractRecordText(array $rule, array $record): array
     {
         $segments = [];
-        foreach ($rule['fields'] as $field) {
+        $segments[] = '[Record Start]';
+        $contextLabel = (string)($rule['contextLabel'] ?? '');
+        if ($contextLabel !== '') {
+            $segments[] = '## ' . $contextLabel;
+        }
+
+        $fields = $rule['fields'];
+        if (in_array('title', $fields, true)) {
+            $fields = array_values(array_unique(array_merge(['title'], $fields)));
+        }
+
+        foreach ($fields as $field) {
             $value = $record[$field] ?? null;
             if (!is_scalar($value)) {
                 continue;
@@ -196,8 +219,10 @@ final class ExtraContentExtractor
             if ($text === '') {
                 continue;
             }
-            $segments[] = $this->htmlTextExtractor->extract($text);
+            $label = $field;
+            $segments[] = $label . ': ' . $this->htmlTextExtractor->extract($text);
         }
+        $segments[] = '[Record End]';
         return array_values(array_filter($segments, static fn($s) => $s !== ''));
     }
 
@@ -208,6 +233,19 @@ final class ExtraContentExtractor
     {
         $parts = preg_split('/\s*,\s*/', $raw) ?: [];
         $parts = array_values(array_unique(array_filter(array_map('trim', $parts))));
+        return $parts;
+    }
+
+    /**
+     * @return int[]
+     */
+    private function normalizeIds(string $raw): array
+    {
+        if ($raw === '') {
+            return [];
+        }
+        $parts = preg_split('/\s*,\s*/', $raw) ?: [];
+        $parts = array_values(array_filter(array_map('intval', $parts)));
         return $parts;
     }
 

@@ -100,6 +100,16 @@ final class ExtensionConfig
         return $this->getBool('enableExtractiveFallback', true);
     }
 
+    public function isForceLlmOnHitsEnabled(): bool
+    {
+        return $this->getBool('forceLlmOnHits', false);
+    }
+
+    public function isDebugEnabled(): bool
+    {
+        return $this->getBool('enableDebug', false);
+    }
+
     private function getString(string $key, string $default): string
     {
         $value = $this->config[$key] ?? $default;

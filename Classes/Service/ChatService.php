@@ -29,7 +29,7 @@ class ChatService
     public function ask(string $question, string $ipHash = ''): ChatResponse
     {
         if (!$this->config->isEnabled()) {
-            return new ChatResponse('Der Chatbot ist derzeit deaktiviert.', []);
+            return new ChatResponse('Der Chatbot ist derzeit deaktiviert.', [], $this->debugPayload('disabled', 'chatbot_disabled'));
         }
 
         $apiKey = $this->config->getOpenAiApiKey();
@@ -39,12 +39,41 @@ class ChatService
         $filteredHits = $intent ? $this->filterHitsByIntent($hits, $intent) : [];
         $activeHits = $filteredHits !== [] ? $filteredHits : $hits;
         $gate = new AnswerabilityGate($this->config->getMinFulltextScore());
+        $bestScore = $activeHits[0]->score ?? 0.0;
 
         if (!$gate->isAnswerable($activeHits)) {
+            if ($this->config->isForceLlmOnHitsEnabled() && $activeHits !== []) {
+                $context = $this->contextBuilder->build($activeHits, $this->config->getMaxContextChars());
+                $sources = $this->buildSourcesFromHits($activeHits, $intent);
+                $messages = $this->buildMessages($question, $context, $sources);
+                try {
+                    if ($apiKey === '') {
+                        throw new \RuntimeException('OpenAI API key missing.');
+                    }
+                    $rawAnswer = $this->openAiClient->chat($messages, $this->config->getOpenAiModel(), $apiKey, 400);
+                } catch (\Throwable $e) {
+                    $this->logger->error('OpenAI call failed', ['error' => $e->getMessage()]);
+                    if ($this->config->isExtractiveFallbackEnabled()) {
+                        $response = $this->buildExtractiveResponse($question, $activeHits, $intent);
+                        $this->logIfEnabled($question, $response, $ipHash);
+                        return $this->withDebug($response, 'fallback', 'openai_failed', $bestScore);
+                    }
+                    return $this->withDebug(new ChatResponse('Es gab ein Problem beim Abrufen der Antwort.', $sources), 'error', 'openai_failed', $bestScore);
+                }
+                $answer = trim($rawAnswer);
+                if ($answer === '') {
+                    $answer = 'Ich kann das anhand der Website-Inhalte nicht sicher beantworten.';
+                }
+                $answer = $this->sanitizeAnswerLinks($answer, $sources);
+                $answer .= "\n\nQuellen:" . $this->formatSourcesList($sources);
+                $response = new ChatResponse($answer, $sources);
+                $this->logIfEnabled($question, $response, $ipHash);
+                return $this->withDebug($response, 'llm', 'forced_low_score', $bestScore);
+            }
             if ($this->config->isExtractiveFallbackEnabled() && $activeHits !== []) {
                 $response = $this->buildExtractiveResponse($question, $activeHits, $intent);
                 $this->logIfEnabled($question, $response, $ipHash);
-                return $response;
+                return $this->withDebug($response, 'fallback', 'low_score', $bestScore);
             }
             $sources = $this->buildFallbackSources($question, $activeHits);
             $answer = "Ich kann das anhand der Website-Inhalte nicht sicher beantworten.";
@@ -53,7 +82,7 @@ class ChatService
             }
             $response = new ChatResponse($answer, $sources);
             $this->logIfEnabled($question, $response, $ipHash);
-            return $response;
+            return $this->withDebug($response, 'blocked', 'low_score', $bestScore);
         }
 
         $context = $this->contextBuilder->build($activeHits, $this->config->getMaxContextChars());
@@ -70,9 +99,9 @@ class ChatService
             if ($this->config->isExtractiveFallbackEnabled()) {
                 $response = $this->buildExtractiveResponse($question, $activeHits, $intent);
                 $this->logIfEnabled($question, $response, $ipHash);
-                return $response;
+                return $this->withDebug($response, 'fallback', 'openai_failed', $bestScore);
             }
-            return new ChatResponse('Es gab ein Problem beim Abrufen der Antwort.', $sources);
+            return $this->withDebug(new ChatResponse('Es gab ein Problem beim Abrufen der Antwort.', $sources), 'error', 'openai_failed', $bestScore);
         }
 
         $answer = trim($rawAnswer);
@@ -85,7 +114,7 @@ class ChatService
 
         $response = new ChatResponse($answer, $sources);
         $this->logIfEnabled($question, $response, $ipHash);
-        return $response;
+        return $this->withDebug($response, 'llm', 'ok', $bestScore);
     }
 
     private function buildExtractiveResponse(string $question, array $hits, ?string $intent = null): ChatResponse
@@ -226,7 +255,7 @@ class ChatService
             ],
             [
                 'role' => 'developer',
-                'content' => 'Regeln: 1) Antworte auf Deutsch, freundlich und klar. 2) Verwende nur Fakten aus dem Kontext. 3) Wenn nicht eindeutig: sage "Nicht eindeutig" und nenne die Quellen. 4) Keine Halluzinationen. 5) Verwende die Quellenliste genau wie gegeben. 6) Wenn passend, nenne die relevanteste Seite oder stelle eine kurze Rückfrage.'
+                'content' => 'Regeln: 1) Antworte auf Deutsch, freundlich und klar. 2) Verwende nur Fakten aus dem Kontext. 3) Wenn nicht eindeutig: sage "Nicht eindeutig" und nenne die Quellen. 4) Keine Halluzinationen. 5) Verwende die Quellenliste genau wie gegeben. 6) Wenn passend, nenne die relevanteste Seite oder stelle eine kurze Rückfrage. 7) Wenn mehrere Einträge im Kontext sind, gib sie als übersichtliche Liste aus. 8) Achte auf Record-Grenzen (z. B. "[Record End]" oder Überschriften) und trenne Einträge sauber.'
             ],
             [
                 'role' => 'user',
@@ -387,5 +416,29 @@ class ChatService
         } catch (\Throwable $e) {
             $this->logger->warning('Chat log insert failed', ['error' => $e->getMessage()]);
         }
+    }
+
+    private function withDebug(ChatResponse $response, string $mode, string $reason, float $score): ChatResponse
+    {
+        if (!$this->config->isDebugEnabled()) {
+            return $response;
+        }
+        return new ChatResponse($response->answer, $response->sources, [
+            'mode' => $mode,
+            'reason' => $reason,
+            'score' => $score,
+        ]);
+    }
+
+    private function debugPayload(string $mode, string $reason): array
+    {
+        if (!$this->config->isDebugEnabled()) {
+            return [];
+        }
+        return [
+            'mode' => $mode,
+            'reason' => $reason,
+            'score' => 0,
+        ];
     }
 }

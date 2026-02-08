@@ -294,6 +294,13 @@
   margin-top: 8px;
 }
 
+.sitechatbot__debug {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #6e6e73;
+  opacity: 0.8;
+}
+
 .sitechatbot__source-chip {
   display: inline-flex;
   align-items: center;

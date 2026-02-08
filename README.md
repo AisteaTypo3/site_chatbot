@@ -14,8 +14,10 @@ Antwortet ausschließlich anhand indexierter Website‑Inhalte und liefert immer
 - Security: CSRF‑Schutz, Rate‑Limiting, Input‑Limits
 - Optionales Chat‑Logging (opt‑in)
 - Query‑Expansion (Synonyme) für bessere Treffer
+- Automatische Singular/Plural‑Erweiterung für Queries
 - Abschnitts‑Anker aus Überschriften (z. B. „Meine Arbeiten“ → `#meine-arbeiten`)
 - Extractive‑Fallback (antwortet aus Website‑Text, falls OpenAI ausfällt)
+- Custom‑Index‑Sources (eigene Tabellen/Felder, rekursiv, backend‑pflegbar)
 
 ---
 
@@ -53,16 +55,20 @@ Backend → Admin Tools → Settings → **Extension Configuration** → `site_c
 - `openaiApiKey` – OpenAI API Key (nur Backend, niemals im Frontend)
 
 **Wichtige Retrieval‑Parameter:**
-- `retrievalTopK` (Default 10)
+- `retrievalTopK` (Default 12)
 - `maxSources` (Default 5)
-- `chunkSize` (Default 2000 Zeichen)
-- `chunkOverlap` (Default 300 Zeichen)
-- `minFulltextScore` (Default 1.2)
+- `chunkSize` (Default 2500 Zeichen)
+- `chunkOverlap` (Default 400 Zeichen)
+- `minFulltextScore` (Default 0.0)
 - `maxContextChars` (Default 8000)
 
 **Index‑Konfiguration:**
 - `excludePageIds` (kommasepariert, inkl. Unterseiten)
 - `excludeDoktypes` (z. B. 3,4,254,255)
+
+**LLM/Fallback:**
+- `enableExtractiveFallback` (Default 1)
+- `forceLlmOnHits` (Default 0) – LLM auch bei niedrigen Scores erzwingen
 
 **Security:**
 - `rateLimitWindow` (Sekunden)
@@ -70,6 +76,7 @@ Backend → Admin Tools → Settings → **Extension Configuration** → `site_c
 
 **Optional:**
 - `enableChatLog` (0/1)
+- `enableDebug` (0/1) – Debug‑Output (LLM vs Fallback)
 
 ---
 
@@ -82,6 +89,7 @@ System → **Site Chatbot**
 - **Search Preview**: Teste Retrieval direkt im Modul
 - **Preview (Page ID)**: Vorschau des extrahierten Inhalts
 - **Quick‑Chips (global)**: Buttons im Frontend pflegen
+- **Index Sources (Custom Tables)**: Eigene Tabellen/Felder hinzufügen, inkl. rekursiver Child‑Records (max 5 Ebenen)
 
 ### CLI
 ```bash
@@ -128,12 +136,33 @@ Kontakt|Wie kann ich Kontakt aufnehmen?
 
 ---
 
+## Custom Index Sources (Backend)
+
+Im Backend‑Modul kannst du zusätzliche Tabellen/Felder indexieren – ohne Code‑Änderungen.
+
+Spalten (Kurzbeschreibung):
+- **Table** – Tabellenname (z. B. `tx_mask_project`)
+- **Fields** – Kommagetrennte Felder (z. B. `title,description`)
+- **PID field** – PID‑Feld der Tabelle (meist `pid`)
+- **PID list** – Optional: feste PIDs (z. B. `25,26`), überschreibt `PID field`
+- **Target page IDs** – Optional: nur auf diesen Seiten wird der Source hinzugefügt (z. B. `24`)
+- **Language field** – Sprachfeld (meist `sys_language_uid`)
+- **Context label** – Optionaler Kontext‑Header pro Record (z. B. `Job`)
+- **Parent table/field** – Für verschachtelte Records (IRRE)
+
+Hinweise:
+- Rekursion ist auf **5 Ebenen** begrenzt.
+- Mask‑Helper zeigt erkannte `tx_mask_*` Tabellen und Text‑Felder zur schnellen Übernahme.
+
+---
+
 ## Verhalten & Sicherheitslogik
 
 - **Answerability‑Gate**: Wenn keine Treffer oder Score < `minFulltextScore` →  
   Antwort:  
   > „Ich kann das anhand der Website‑Inhalte nicht sicher beantworten.“  
   plus 3–5 Seitenvorschläge.
+- **Force LLM**: Mit `forceLlmOnHits=1` wird bei Treffern trotzdem der LLM genutzt.
 
 - **Quellenpflicht**: Jede Antwort enthält eine Quellenliste (Titel + URL).
 - **Keine Halluzinationen**: Modell darf ausschließlich den Kontext nutzen.
@@ -180,11 +209,13 @@ Nach Änderungen: **FULLTEXT neu aufbauen** (Full Reindex).
 - Indexierung durchgeführt?
 - `openaiApiKey` gesetzt?
 - FULLTEXT Index in DB vorhanden?
+- `enableDebug=1` aktivieren, um LLM/Fallback zu sehen
 
 **Zu viele „Nicht sicher“ Antworten**
 - `minFulltextScore` senken
 - `chunkSize` erhöhen (z. B. 2500–3000)
 - Reindex durchführen
+- Optional: `forceLlmOnHits=1` testen
 
 **Keine Ergebnisse bei kurzen Fragen**
 - MariaDB Token‑Limit prüfen (`innodb_ft_min_token_size`, `ft_min_word_len`)

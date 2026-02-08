@@ -202,13 +202,25 @@
                 return '<a class="sitechatbot__source-chip" href="' + url + '" target="_blank" rel="noopener">' + icon + '<span>' + title + '</span></a>';
               })
               .join('');
+            const debug = data.debug && data.debug.mode
+              ? '<div class="sitechatbot__debug">Debug: ' +
+                  escapeHtml(String(data.debug.mode)) +
+                  ' (' + escapeHtml(String(data.debug.reason || '')) + ')' +
+                  ' score=' + escapeHtml(String(data.debug.score ?? '')) +
+                '</div>'
+              : '';
             const html =
               '<div>' + answer + '</div>' +
               '<div style="margin-top:8px;font-weight:600;font-size:12px;color:#6e6e73">Quellen</div>' +
-              '<div class="sitechatbot__sources">' + items + '</div>';
+              '<div class="sitechatbot__sources">' + items + '</div>' +
+              debug;
             addMessage('', 'assistant', html);
           } else {
-            addMessage(data.answer || 'Keine Antwort.', 'assistant');
+            let text = data.answer || 'Keine Antwort.';
+            if (data.debug && data.debug.mode) {
+              text += '\n\n[Debug] ' + data.debug.mode + ' (' + (data.debug.reason || '') + ') score=' + (data.debug.score ?? '');
+            }
+            addMessage(text, 'assistant');
           }
         })
         .catch(function () {
